@@ -9,7 +9,11 @@ COPY . ./
 # Build the binary.
 RUN go build -v -o server
 
-RUN wget https://github.com/minio/certgen/releases/latest/download/certgen-linux-amd64 -O /tmp/certgen \
+# TARGETARCH: the arch-correct certgen for the TARGET platform (the
+# amd64-only wget broke arm64 builds with "Exec format error" — the
+# lab's gateway build lane builds linux/arm64 too)
+ARG TARGETARCH
+RUN wget "https://github.com/minio/certgen/releases/latest/download/certgen-linux-${TARGETARCH}" -O /tmp/certgen \
     && chmod +x /tmp/certgen
 
 RUN /tmp/certgen -host "127.0.0.1,gateway-service,api.mypremiumdealership.com,mypremiumdealership.com"
