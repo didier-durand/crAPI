@@ -42,6 +42,11 @@ EXPOSE 10001 8080 8989
 ENV JAVA_TOOL_OPTIONS="-Xmx128m"
 
 COPY jwks.json /app/default_jwks.json
+# THE KEYS DIR (the lab's named-volume seeding, the PR #259 fresh-volume
+# mechanism): a named volume mounted at /app/keys initializes from the
+# image's dir content — the default jwks.json must BE there for the first
+# boot to serve it (the upstream compose mounts ./keys:/app/keys; the lab
+# volume replaces the host bind without losing the default).
 COPY entrypoint.sh /entrypoint.sh
 COPY health.sh /app/health.sh
 CMD [ "/entrypoint.sh"]
